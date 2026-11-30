@@ -12,6 +12,13 @@ import play.db.jpa.Transactional;
 import play.mvc.Controller;
 import play.mvc.With;
 
+//Imports do upload de fotos
+import java.io.File;
+import play.libs.Files;
+import play.Play;
+
+
+
 @With(Seguranca.class)
 public class Vendas extends Controller {
 
@@ -34,8 +41,13 @@ public class Vendas extends Controller {
             }
 
             vendas = Venda.find(
-                "byAtendente order by data desc", atendente
-            ).fetch();
+            	    "atendente = ?1 order by data desc", atendente
+            	).fetch();
+            
+            
+            //vendas = Venda.find(
+              //  "byAtendente order by data desc", atendente
+           // ).fetch();
         }
 
         render(vendas);
@@ -414,4 +426,31 @@ public class Vendas extends Controller {
         return "ADMIN".equals(session.get("perfilUsuario"))
             || podeAlterar(venda);
     }
+    
+    
+    
+    
+    
+    // Fazer upload de imagem de receita
+    public static void anexarReceita(Long vendaId, File receita) {
+        Venda venda = Venda.findById(vendaId);
+        if (venda != null && receita != null) {
+            String nomeArquivo = System.currentTimeMillis() + "_" + receita.getName();
+            File destino = new File(Play.applicationPath, "public/uploads/" + nomeArquivo);
+            destino.getParentFile().mkdirs();
+            Files.copy(receita, destino);
+            venda.receita = "/public/uploads/" + nomeArquivo;
+            venda.save();
+        }
+        form(vendaId);
+    }
+    
+    
+  
+    
+    
+    
+    
+    
+    
 }

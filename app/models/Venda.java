@@ -13,7 +13,9 @@ public class Venda extends Model {
     public BigDecimal total;
     public String formaPagamento;
     public String status;
-
+    public String receita;
+    
+    
     @ManyToOne
     public Usuario atendente;
 

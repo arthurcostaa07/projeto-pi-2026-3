@@ -101,9 +101,38 @@
                         Adicionar medicamento
                     </button>
                 </form>
+                
+                                <hr>
+
+                <form action="@{Vendas.anexarReceita()}" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="vendaId" value="${venda.id}">
+
+                    <div class="mb-3">
+                        <label for="receita" class="form-label">
+                            Receita médica
+                        </label>
+                        <input
+                            type="file"
+                            id="receita"
+                            name="receita"
+                            class="form-control"
+                            accept="image/*"
+                            onchange="this.form.submit()">
+                    </div>
+                </form>
+
+                #{if venda.receita}
+                    <p class="mb-1">Receita anexada:</p>
+                    <img src="${venda.receita}" width="150" class="img-thumbnail">
+                #{/if}
 
             </div>
         </div>
+            
+
+<!-- Card para fazer upload de imagem de receita -->
+
+
 
         <div class="card shadow-sm mb-4">
             <div class="card-body">
