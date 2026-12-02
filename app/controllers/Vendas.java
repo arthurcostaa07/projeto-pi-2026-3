@@ -21,7 +21,7 @@ import play.Play;
 @With(Seguranca.class)
 public class Vendas extends Controller {
 
-        public static void listar() {
+    public static void listar() {
 
         String login = session.get("usuarioLogado");
         String perfil = session.get("perfilUsuario");
@@ -30,11 +30,8 @@ public class Vendas extends Controller {
         List<Venda> vendas;
 
         if ("ADMIN".equals(perfil)) {
-
             vendas = Venda.find("order by data desc").fetch();
-
         } else {
-
             Usuario atendente = Usuario.find("byLogin", login).first();
 
             if (atendente == null) {
@@ -49,16 +46,13 @@ public class Vendas extends Controller {
             ).fetch();
         }
 
-                if (cpfBusca != null && !cpfBusca.trim().isEmpty()) {
+        if (cpfBusca != null && !cpfBusca.trim().isEmpty()) {
 
             String cpfLimpo = cpfBusca.replaceAll("[^0-9]", "");
-
             List<Venda> vendasFiltradas = new ArrayList<Venda>();
 
             if (cpfLimpo.length() == 11) {
-
                 for (Venda venda : vendas) {
-
                     if (venda.cliente != null
                             && venda.cliente.cpf != null) {
 
@@ -78,13 +72,12 @@ public class Vendas extends Controller {
         render(vendas, cpfBusca);
     }
 
-        public static void form(Long vendaId) {
+    public static void form(Long vendaId) {
 
         Venda venda = null;
         List<ItemVenda> itens = null;
 
         if (vendaId != null) {
-
             venda = Venda.findById(vendaId);
 
             if (venda == null) {
@@ -150,13 +143,10 @@ public class Vendas extends Controller {
         }
 
         List<Cliente> clientes = Cliente.find("ativo = true").fetch();
-
         Cliente clienteEncontrado = null;
 
         for (Cliente cliente : clientes) {
-
             if (cliente.cpf != null) {
-
                 String cpfCliente =
                     cliente.cpf.replaceAll("[^0-9]", "");
 
@@ -176,12 +166,10 @@ public class Vendas extends Controller {
         }
 
         Venda venda = new Venda();
-
         venda.atendente = atendente;
         venda.cliente = clienteEncontrado;
         venda.total = BigDecimal.ZERO;
         venda.status = "EM_ANDAMENTO";
-
         venda.save();
 
         flash.success(
@@ -230,7 +218,6 @@ public class Vendas extends Controller {
 
         if (!medicamento.ativo || medicamento.qtEstoque == null
                 || medicamento.preco == null || medicamento.qtEstoque < 1) {
-
             flash.error("Medicamento indisponível.");
             form(venda.id);
             return;
@@ -260,11 +247,9 @@ public class Vendas extends Controller {
         }
 
         item.quantidade = novaQuantidade;
-
         item.subtotal = item.precoUnitario.multiply(
             BigDecimal.valueOf(novaQuantidade)
         );
-
         item.save();
 
         recalcularTotal(venda);
@@ -272,7 +257,6 @@ public class Vendas extends Controller {
         flash.success("Medicamento adicionado ao carrinho.");
         form(venda.id);
     }
-
 
     @Transactional
     public static void removerItem(Long itemId) {
@@ -289,13 +273,11 @@ public class Vendas extends Controller {
 
         if (!podeAlterar(venda)
                 || !"EM_ANDAMENTO".equals(venda.status)) {
-
             forbidden("Você não tem permissão para alterar este item.");
             return;
         }
 
         item.delete();
-
         recalcularTotal(venda);
 
         flash.success("Item removido do carrinho.");
@@ -357,10 +339,8 @@ public class Vendas extends Controller {
             int quantidadeTotal = 0;
 
             for (ItemVenda outro : itens) {
-
                 if (outro.medicamento != null
                         && outro.medicamento.id.equals(item.medicamento.id)) {
-
                     quantidadeTotal += outro.quantidade;
                 }
             }
@@ -368,22 +348,18 @@ public class Vendas extends Controller {
             if (medicamento == null || !medicamento.ativo
                     || medicamento.qtEstoque == null
                     || medicamento.qtEstoque < quantidadeTotal) {
-
                 flash.error(
                     "Estoque insuficiente para finalizar a venda. "
                     + "Confira o carrinho."
                 );
-
                 form(venda.id);
                 return;
             }
         }
 
-        
         BigDecimal total = BigDecimal.ZERO;
 
         for (ItemVenda item : itens) {
-
             total = total.add(
                 item.precoUnitario.multiply(
                     BigDecimal.valueOf(item.quantidade)
@@ -391,9 +367,7 @@ public class Vendas extends Controller {
             );
         }
 
-        
         for (ItemVenda item : itens) {
-
             Medicamento medicamento = Medicamento.findById(
                 item.medicamento.id
             );
@@ -404,22 +378,18 @@ public class Vendas extends Controller {
             item.subtotal = item.precoUnitario.multiply(
                 BigDecimal.valueOf(item.quantidade)
             );
-
             item.save();
         }
 
         venda.total = total;
         venda.formaPagamento = formaPagamento;
         venda.status = "FINALIZADA";
-
         venda.save();
 
         flash.success("Venda finalizada com sucesso!");
-
         detalhes(venda.id);
     }
 
-   
     public static void detalhes(Long vendaId) {
 
         Venda venda = Venda.findById(vendaId);
@@ -444,7 +414,6 @@ public class Vendas extends Controller {
         render(venda, itens, podeExcluir);
     }
 
-   
     @Transactional
     public static void excluir(Long vendaId) {
 
@@ -468,17 +437,13 @@ public class Vendas extends Controller {
         List<ItemVenda> itens = ItemVenda.find("byVenda", venda).fetch();
 
         if (finalizada) {
-
             for (ItemVenda item : itens) {
-
                 if (item.medicamento != null) {
-
                     Medicamento medicamento = Medicamento.findById(
                         item.medicamento.id
                     );
 
                     if (medicamento != null) {
-
                         if (medicamento.qtEstoque == null) {
                             medicamento.qtEstoque = 0;
                         }
@@ -505,15 +470,12 @@ public class Vendas extends Controller {
         listar();
     }
 
-
     private static void recalcularTotal(Venda venda) {
 
         List<ItemVenda> itens = ItemVenda.find("byVenda", venda).fetch();
-
         BigDecimal total = BigDecimal.ZERO;
 
         for (ItemVenda item : itens) {
-
             total = total.add(
                 item.precoUnitario.multiply(
                     BigDecimal.valueOf(item.quantidade)
@@ -525,7 +487,6 @@ public class Vendas extends Controller {
         venda.save();
     }
 
-   
     private static boolean pagamentoValido(String formaPagamento) {
 
         return "Dinheiro".equals(formaPagamento)
@@ -534,7 +495,6 @@ public class Vendas extends Controller {
             || "Cartão de crédito".equals(formaPagamento);
     }
 
-   
     private static boolean podeAlterar(Venda venda) {
 
         String login = session.get("usuarioLogado");
@@ -544,14 +504,12 @@ public class Vendas extends Controller {
             && login.equals(venda.atendente.login);
     }
 
-   
     private static boolean podeConsultar(Venda venda) {
 
         return "ADMIN".equals(session.get("perfilUsuario"))
             || podeAlterar(venda);
     }
 
-  
     @Transactional
     public static void anexarReceita(Long vendaId, File receita) {
 
@@ -565,7 +523,6 @@ public class Vendas extends Controller {
 
         if (!podeAlterar(venda)
                 || !"EM_ANDAMENTO".equals(venda.status)) {
-
             forbidden("Você não tem permissão para anexar receita.");
             return;
         }
@@ -581,7 +538,6 @@ public class Vendas extends Controller {
             );
 
             destino.getParentFile().mkdirs();
-
             Files.copy(receita, destino);
 
             venda.receita = "/public/uploads/" + nomeArquivo;

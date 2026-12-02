@@ -22,8 +22,7 @@ public class Venda extends Model {
     @ManyToOne
     public Usuario atendente;
 
-    // Cliente vinculado à venda
-    @ManyToOne
+        @ManyToOne
     public Cliente cliente;
 
     public Venda() {
