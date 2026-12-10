@@ -1,117 +1,90 @@
+
 #{extends 'main.html' /}
 
 #{set title:'Cadastrar Medicamento' /}
 
 <div class="card shadow-sm">
-
     <div class="card-body">
-
         <h1 class="mb-4">Cadastrar Medicamento</h1>
 
         #{form @Medicamentos.salvar()}
 
             <div class="mb-3">
-
                 <label class="form-label">Nome:</label>
-
-                <input
-                    type="text"
-                    name="medicamento.nome"
-                    value="${flash['medicamento.nome']}"
-                    class="form-control"
-                >
+                <input type="text"
+                       name="medicamento.nome"
+                       value="${flash['medicamento.nome']}"
+                       class="form-control">
 
                 <span class="text-danger">
                     #{error 'medicamento.nome' /}
                 </span>
-
             </div>
 
-
             <div class="mb-3">
-
                 <label class="form-label">Descrição:</label>
-
-                <input
-                    type="text"
-                    name="medicamento.descricao"
-                    value="${flash['medicamento.descricao']}"
-                    class="form-control"
-                >
+                <input type="text"
+                       name="medicamento.descricao"
+                       value="${flash['medicamento.descricao']}"
+                       class="form-control">
 
                 <span class="text-danger">
                     #{error 'medicamento.descricao' /}
                 </span>
-
             </div>
 
-
             <div class="mb-3">
-
                 <label class="form-label">Preço:</label>
-
-                <input
-                    type="number"
-                    name="medicamento.preco"
-                    value="${flash['medicamento.preco']}"
-                    class="form-control"
-                    min="0"
-                    step="0.01"
-                >
+                <input type="number"
+                       name="medicamento.preco"
+                       value="${flash['medicamento.preco']}"
+                       class="form-control"
+                       min="0"
+                       step="0.01">
 
                 <span class="text-danger">
                     #{error 'medicamento.preco' /}
                 </span>
-
             </div>
 
-
             <div class="mb-3">
-
                 <label class="form-label">Quantidade em estoque:</label>
-
-                <input
-                    type="number"
-                    name="medicamento.qtEstoque"
-                    value="${flash['medicamento.qtEstoque']}"
-                    class="form-control"
-                    min="0"
-                >
+                <input type="number"
+                       name="medicamento.qtEstoque"
+                       value="${flash['medicamento.qtEstoque']}"
+                       class="form-control"
+                       min="0">
 
                 <span class="text-danger">
                     #{error 'medicamento.qtEstoque' /}
                 </span>
-
             </div>
 
-
             <div class="mb-3">
-
                 <label class="form-label">Categoria:</label>
-
-                <select
-                    name="medicamento.categoria.id"
-                    class="form-select"
-                >
-
+                <select name="medicamento.categoria.id" class="form-select">
                     <option value="">Selecione uma categoria</option>
 
                     #{list items:categorias, as:'categoria'}
-
                         <option value="${categoria.id}">
                             ${categoria.nome}
                         </option>
-
                     #{/list}
-
                 </select>
 
                 <span class="text-danger">
                     #{error 'medicamento.categoria' /}
                 </span>
-
             </div>
 
+            <div class="mb-3">
+                <label class="form-label">Exige receita médica?</label>
+
+                <select name="medicamento.exigeReceita" class="form-select">
+                    <option value="false">Não</option>
+                    <option value="true">Sim</option>
+                </select>
+            </div>
 
             <button class="btn btn-success" type="submit">
                 Salvar
@@ -122,7 +95,5 @@
             </a>
 
         #{/form}
-
     </div>
-
 </div>

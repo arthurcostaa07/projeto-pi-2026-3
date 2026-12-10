@@ -1,0 +1,60 @@
+
+#{extends 'main.html' /}
+
+#{set title:'Editar Cliente' /}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <h1 class="h3 text-success mb-4">Editar Cliente</h1>
+
+        #{form @Clientes.atualizar()}
+
+            <input type="hidden" name="cliente.id" value="${cliente.id}">
+
+            <div class="mb-3">
+                <label class="form-label">Nome</label>
+                <input class="form-control"
+                       type="text"
+                       name="cliente.nome"
+                       value="${cliente.nome}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">CPF</label>
+                <input class="form-control"
+                       type="text"
+                       name="cliente.cpf"
+                       value="${cliente.cpf}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Telefone</label>
+                <input class="form-control"
+                       type="text"
+                       name="cliente.telefone"
+                       value="${cliente.telefone}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">E-mail</label>
+                <input class="form-control"
+                       type="email"
+                       name="cliente.email"
+                       value="${cliente.email}">
+            </div>
+
+            <button class="btn btn-success" type="submit">
+                Atualizar
+            </button>
+
+            <a class="btn btn-secondary" href="@{Clientes.listar()}">
+                Voltar
+            </a>
+
+        #{/form}
+
+    </div>
+</div>

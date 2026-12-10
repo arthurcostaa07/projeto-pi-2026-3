@@ -11,293 +11,289 @@
         </div>
 
         <a href="@{Vendas.listar()}" class="btn btn-outline-secondary">
-            Voltar para vendas
+            Voltar
         </a>
     </div>
 
     #{if venda}
-        <div class="card shadow-sm mb-4">
-            <div class="card-body">
 
-                <h5>Venda em andamento</h5>
-                <p><strong>Venda:</strong> ${venda.id}</p>
-                <p><strong>Total:</strong> R$ ${venda.total}</p>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
 
-                <form action="@{Vendas.adicionarItem()}" method="POST">
-                    <input type="hidden" name="vendaId" value="${venda.id}">
+            <h5>Venda em andamento</h5>
 
-                    <div class="mb-3">
-                        <label for="buscaMedicamento" class="form-label">
-                            Medicamento
-                        </label>
+            <p><strong>Venda:</strong> ${venda.id}</p>
+            <p><strong>Total:</strong> R$ ${venda.total}</p>
 
-                        <input
-                            type="text"
-                            id="buscaMedicamento"
-                            class="form-control"
-                            placeholder="Digite o nome do medicamento..."
-                            autocomplete="off"
-                            required>
+            <hr>
 
-                        <input
-                            type="hidden"
-                            name="medicamentoId"
-                            id="medicamentoId">
+            <form action="@{Vendas.adicionarItem()}" method="POST" id="formMedicamento">
 
-                        <div
-                            id="resultadosMedicamentos"
-                            class="list-group mt-1"
-                            style="display:none; max-height:220px; overflow-y:auto;">
+                <input type="hidden" name="vendaId" value="${venda.id}">
+                <input type="hidden" name="medicamentoId" id="medicamentoId">
 
-                            #{list items:medicamentos, as:'medicamento'}
-                                <button
-                                    type="button"
-                                    class="list-group-item list-group-item-action resultado-medicamento"
-                                    data-id="${medicamento.id}"
-                                    data-nome="${medicamento.nome.toLowerCase()}">
+                <label class="form-label">Medicamento</label>
 
-                                    <strong>${medicamento.nome}</strong>
+                <input type="text"
+                       id="buscaMedicamento"
+                       class="form-control"
+                       placeholder="Digite o nome do medicamento"
+                       autocomplete="off">
 
-                                    <span class="d-block small text-muted">
-                                        R$ ${medicamento.preco}
-                                        — Estoque: ${medicamento.qtEstoque}
-                                    </span>
-                                </button>
-                            #{/list}
+                <div id="resultados" class="list-group mb-3">
 
-                        </div>
+                    #{list items:medicamentos, as:'medicamento'}
 
-                        <div
-                            id="nenhumMedicamento"
-                            class="form-text text-danger"
-                            style="display:none;">
-                            Nenhum medicamento encontrado.
-                        </div>
+                    <button type="button"
+                            class="list-group-item list-group-item-action medicamento"
+                            data-id="${medicamento.id}"
+                            data-receita="${medicamento.exigeReceita}">
 
-                        <div
-                            id="medicamentoSelecionado"
-                            class="form-text text-success"
-                            style="display:none;">
-                            Medicamento selecionado.
-                        </div>
-                    </div>
+                        <strong>${medicamento.nome}</strong>
 
-                    <div class="mb-3">
-                        <label for="quantidade" class="form-label">
-                            Quantidade
-                        </label>
+                        <span class="d-block small text-muted">
+                            R$ ${medicamento.preco} |
+                            Estoque: ${medicamento.qtEstoque}
+                        </span>
 
-                        <input
-                            type="number"
-                            id="quantidade"
-                            name="quantidade"
-                            class="form-control"
-                            min="1"
-                            value="1"
-                            required>
-                    </div>
+                        #{if medicamento.exigeReceita}
+                        <span class="badge bg-warning text-dark mt-1">
+                            Exige receita médica
+                        </span>
+                        #{/if}
 
-                    <button type="submit" class="btn btn-success">
-                        Adicionar medicamento
                     </button>
-                </form>
-                
-                                <hr>
 
-                <form action="@{Vendas.anexarReceita()}" method="POST" enctype="multipart/form-data">
-                    <input type="hidden" name="vendaId" value="${venda.id}">
+                    #{/list}
 
-                    <div class="mb-3">
-                        <label for="receita" class="form-label">
-                            Receita médica
-                        </label>
-                        <input
-                            type="file"
-                            id="receita"
-                            name="receita"
-                            class="form-control"
-                            accept="image/*"
-                            onchange="this.form.submit()">
-                    </div>
-                </form>
+                </div>
 
-                #{if venda.receita}
-                    <p class="mb-1">Receita anexada:</p>
-                    <img src="${venda.receita}" width="150" class="img-thumbnail">
-                #{/if}
+                <p id="mensagem" class="text-success" style="display:none">
+                    Medicamento selecionado.
+                </p>
+
+                <div class="mb-3">
+                    <label class="form-label">Quantidade</label>
+
+                    <input type="number"
+                           name="quantidade"
+                           class="form-control"
+                           min="1"
+                           value="1"
+                           required>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Adicionar medicamento
+                </button>
+
+            </form>
+
+            <hr>
+
+            <div class="alert alert-info">
+                <strong>Receita médica</strong>
+                <p class="mb-0">
+                    Caso algum medicamento do carrinho exija receita,
+                    será necessário anexar o documento antes de finalizar a venda.
+                </p>
+            </div>
+
+            <form action="@{Vendas.anexarReceita()}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <input type="hidden" name="vendaId" value="${venda.id}">
+
+                <label class="form-label">Anexar receita médica</label>
+
+                <input type="file"
+                       name="receita"
+                       class="form-control mb-2"
+                       accept=".pdf,.jpg,.jpeg,.png"
+                       required>
+
+                <small class="text-muted">
+                    Formatos permitidos: PDF, JPG, JPEG e PNG.
+                </small>
+
+                <button type="submit" class="btn btn-outline-primary mt-3">
+                    Enviar receita
+                </button>
+
+            </form>
+
+            #{if venda.receita}
+            <div class="alert alert-success mt-3">
+                <strong>Receita anexada!</strong>
+                <p class="mb-0">O documento foi registrado nesta venda.</p>
+            </div>
+            #{/if}
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5>Itens da venda</h5>
+
+            #{if itens && itens.size() > 0}
+
+            <div class="table-responsive">
+
+                <table class="table table-striped align-middle">
+
+                    <thead class="table-success">
+                        <tr>
+                            <th>Medicamento</th>
+                            <th>Quantidade</th>
+                            <th>Preço</th>
+                            <th>Subtotal</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        #{list items:itens, as:'item'}
+
+                        <tr>
+                            <td>
+                                ${item.medicamento.nome}
+
+                                #{if item.medicamento.exigeReceita}
+                                <span class="badge bg-warning text-dark">
+                                    Receita obrigatória
+                                </span>
+                                #{/if}
+                            </td>
+
+                            <td>${item.quantidade}</td>
+                            <td>R$ ${item.precoUnitario}</td>
+                            <td>R$ ${item.subtotal}</td>
+
+                            <td>
+                                <form action="@{Vendas.removerItem()}" method="POST">
+                                    <input type="hidden"
+                                           name="itemId"
+                                           value="${item.id}">
+
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm">
+                                        Remover
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        #{/list}
+
+                    </tbody>
+
+                </table>
 
             </div>
+
+            <form action="@{Vendas.finalizarVenda()}" method="POST">
+
+                <input type="hidden" name="vendaId" value="${venda.id}">
+
+                <label class="form-label">Forma de pagamento</label>
+
+                <select name="formaPagamento"
+                        class="form-select mb-3"
+                        required>
+
+                    <option value="">Selecione</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Pix">Pix</option>
+                    <option value="Cartão de débito">Cartão de débito</option>
+                    <option value="Cartão de crédito">Cartão de crédito</option>
+
+                </select>
+
+                <button type="submit" class="btn btn-primary">
+                    Finalizar venda
+                </button>
+
+            </form>
+
+            #{/if}
+
+            #{else}
+            <p class="text-muted">
+                Nenhum medicamento adicionado ainda.
+            </p>
+            #{/else}
+
         </div>
-            
+    </div>
 
-
-
-
-        <div class="card shadow-sm mb-4">
-            <div class="card-body">
-
-                <h5>Itens da venda</h5>
-
-                #{if itens && itens.size() > 0}
-                    <div class="table-responsive">
-                        <table class="table table-striped align-middle">
-                            <thead class="table-success">
-                                <tr>
-                                    <th>Medicamento</th>
-                                    <th>Quantidade</th>
-                                    <th>Preço unitário</th>
-                                    <th>Subtotal</th>
-                                    <th>Ação</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                #{list items:itens, as:'item'}
-                                    <tr>
-                                        <td>${item.medicamento.nome}</td>
-                                        <td>${item.quantidade}</td>
-                                        <td>R$ ${item.precoUnitario}</td>
-                                        <td>R$ ${item.subtotal}</td>
-                                        <td>
-                                            <form
-                                                action="@{Vendas.removerItem()}"
-                                                method="POST">
-
-                                                <input
-                                                    type="hidden"
-                                                    name="itemId"
-                                                    value="${item.id}">
-
-                                                <button
-                                                    type="submit"
-                                                    class="btn btn-sm btn-outline-danger">
-                                                    Remover
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                #{/list}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <form action="@{Vendas.finalizarVenda()}" method="POST">
-                        <input
-                            type="hidden"
-                            name="vendaId"
-                            value="${venda.id}">
-
-                        <div class="mb-3">
-                            <label for="formaPagamento" class="form-label">
-                                Forma de pagamento
-                            </label>
-
-                            <select
-                                id="formaPagamento"
-                                name="formaPagamento"
-                                class="form-select"
-                                required>
-
-                                <option value="">Selecione</option>
-                                <option value="Dinheiro">Dinheiro</option>
-                                <option value="Pix">Pix</option>
-                                <option value="Cartão de débito">
-                                    Cartão de débito
-                                </option>
-                                <option value="Cartão de crédito">
-                                    Cartão de crédito
-                                </option>
-                            </select>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary">
-                            Finalizar venda
-                        </button>
-                    </form>
-
-                #{/if}
-                #{else}
-                    <p class="text-muted">
-                        Nenhum medicamento adicionado ainda.
-                    </p>
-                #{/else}
-
-            </div>
-        </div>
     #{/if}
 
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-
     var busca = document.getElementById("buscaMedicamento");
-    var idSelecionado = document.getElementById("medicamentoId");
-    var resultados = document.getElementById("resultadosMedicamentos");
-    var aviso = document.getElementById("nenhumMedicamento");
-    var mensagemSelecionado = document.getElementById("medicamentoSelecionado");
+    var id = document.getElementById("medicamentoId");
+    var mensagem = document.getElementById("mensagem");
+    var medicamentos = document.querySelectorAll(".medicamento");
 
-    if (!busca || !idSelecionado || !resultados || !aviso) {
-        return;
-    }
+    if (busca) {
 
-    var itens = document.querySelectorAll(".resultado-medicamento");
+        busca.addEventListener("input", function() {
 
-    function filtrarMedicamentos() {
-        var termo = busca.value.toLocaleLowerCase("pt-BR").trim();
-        var encontrados = 0;
+            var texto = busca.value.toLowerCase();
 
-        idSelecionado.value = "";
-        mensagemSelecionado.style.display = "none";
+            id.value = "";
+            mensagem.style.display = "none";
 
-        itens.forEach(function (item) {
-            var nome = item.getAttribute("data-nome") || "";
-            var corresponde = termo.length > 0 && nome.indexOf(termo) !== -1;
+            medicamentos.forEach(function(medicamento) {
 
-            item.style.display = corresponde ? "" : "none";
+                var nome = medicamento.querySelector("strong").textContent.toLowerCase();
 
-            if (corresponde) {
-                encontrados++;
-            }
+                medicamento.style.display =
+                    nome.includes(texto) ? "block" : "none";
+
+            });
+
         });
 
-        resultados.style.display = termo ? "block" : "none";
+        medicamentos.forEach(function(medicamento) {
 
-        aviso.style.display =
-            termo && encontrados === 0 ? "block" : "none";
-    }
+            medicamento.addEventListener("click", function() {
 
-    busca.addEventListener("input", filtrarMedicamentos);
+                id.value = this.getAttribute("data-id");
+                busca.value = this.querySelector("strong").textContent;
 
-    itens.forEach(function (item) {
-        item.addEventListener("click", function () {
+                medicamentos.forEach(function(item) {
+                    item.style.display = "none";
+                });
 
-            idSelecionado.value = item.getAttribute("data-id");
+                mensagem.style.display = "block";
 
-            busca.value = item.querySelector("strong").textContent.trim();
+                if (this.getAttribute("data-receita") === "true") {
+                    mensagem.textContent =
+                        "Medicamento selecionado. Exige receita médica.";
+                    mensagem.className = "text-warning";
+                } else {
+                    mensagem.textContent = "Medicamento selecionado.";
+                    mensagem.className = "text-success";
+                }
 
-            resultados.style.display = "none";
-            aviso.style.display = "none";
-            mensagemSelecionado.style.display = "block";
+            });
+
         });
-    });
 
-    busca.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            resultados.style.display = "none";
-        }
+        document.getElementById("formMedicamento").addEventListener("submit", function(event) {
 
-        if (event.key === "ArrowDown") {
-            var primeiro = resultados.querySelector(
-                ".resultado-medicamento:not([style*='display: none'])"
-            );
-
-            if (primeiro) {
+            if (id.value === "") {
                 event.preventDefault();
-                primeiro.focus();
+                alert("Selecione um medicamento.");
             }
-        }
-    });
 
-});
+        });
+
+    }
 </script>

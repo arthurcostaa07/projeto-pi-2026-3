@@ -4,11 +4,11 @@
 
 <div class="container-fluid">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
-            <h2>Clientes</h2>
-            <p class="text-muted">
-                Gerenciamento e relacionamento com clientes.
+            <h2 class="text-success fw-bold mb-1">Clientes</h2>
+            <p class="text-muted mb-0">
+                Gerenciamento, relacionamento e histórico dos clientes.
             </p>
         </div>
 
@@ -18,81 +18,204 @@
     </div>
 
     #{if flash.success}
-        <div class="alert alert-success">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
             ${flash.success}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     #{/if}
 
     #{if flash.error}
-        <div class="alert alert-danger">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
             ${flash.error}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     #{/if}
 
-    <div class="card shadow-sm">
-        <div class="card-body">
+    <div class="row g-3 mb-4">
 
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <input type="text"
-                           id="pesquisa"
-                           class="form-control"
-                           placeholder="Pesquisar cliente por nome ou e-mail...">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Clientes cadastrados</div>
+                    <h3 class="text-success fw-bold mb-0">
+                        ${clientes.size()}
+                    </h3>
                 </div>
             </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="w-100">
+                        <label for="pesquisa" class="form-label fw-semibold">
+                            Pesquisar cliente
+                        </label>
+                        <input type="text"
+                               id="pesquisa"
+                               class="form-control"
+                               placeholder="Nome, CPF, telefone, e-mail ou cidade...">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Lista de clientes</h5>
+                <span class="badge bg-success" id="contadorClientes">
+                    ${clientes.size()} clientes
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body">
 
             <div class="table-responsive">
+
                 <table class="table table-hover align-middle">
 
-                    <thead>
+                    <thead class="table-success">
                         <tr>
-                            <th>Nome</th>
+                            <th>Cliente</th>
                             <th>CPF</th>
                             <th>Telefone</th>
                             <th>E-mail</th>
-                            <th>Cidade</th>
-                            <th>Ações</th>
+                            <th>Localização</th>
+                            <th class="text-end">Ações</th>
                         </tr>
                     </thead>
 
                     <tbody id="tabelaClientes">
 
                         #{list items:clientes, as:'cliente'}
-                            <tr>
-                                <td>${cliente.nome}</td>
-                                <td>${cliente.cpf}</td>
-                                <td>${cliente.telefone}</td>
-                                <td>${cliente.email}</td>
-                                <td>${cliente.cidade}</td>
-                                <td>
-                                    <a href="@{Clientes.editar(cliente.id)}"
-                                       class="btn btn-sm btn-outline-primary">
-                                        Editar
-                                    </a>
 
-                                    <a href="@{Clientes.remover(cliente.id)}"
-                                       class="btn btn-sm btn-outline-danger"
-                                       onclick="return confirm('Deseja realmente remover este cliente?')">
-                                        Remover
-                                    </a>
+                            <tr class="linhaCliente">
+
+                                <td>
+                                    <div class="fw-semibold">
+                                        ${cliente.nome}
+                                    </div>
+                                    <small class="text-muted">
+                                        Cliente #${cliente.id}
+                                    </small>
                                 </td>
+
+                                <td>
+                                    ${cliente.cpf ?: 'Não informado'}
+                                </td>
+
+                                <td>
+                                    ${cliente.telefone ?: 'Não informado'}
+                                </td>
+
+                                <td>
+                                    ${cliente.email ?: 'Não informado'}
+                                </td>
+
+                                <td>
+                                    <div>${cliente.cidade ?: 'Não informado'}</div>
+                                    <small class="text-muted">
+                                        ${cliente.estado ?: ''}
+                                    </small>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex justify-content-end gap-1 flex-wrap">
+
+                                        <a href="@{Clientes.detalhes(cliente.id)}"
+                                           class="btn btn-sm btn-outline-success"
+                                           title="Visualizar ficha completa">
+                                            <i class="bi bi-eye"></i>
+                                            Detalhar
+                                        </a>
+
+                                        <a href="@{Clientes.editar(cliente.id)}"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Editar cadastro">
+                                            Editar
+                                        </a>
+
+                                        <a href="@{Clientes.remover(cliente.id)}"
+                                           class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Deseja realmente remover ${cliente.nome}?')"
+                                           title="Remover cliente">
+                                            Remover
+                                        </a>
+
+                                    </div>
+                                </td>
+
                             </tr>
+
                         #{/list}
 
                         #{else}
+
                             <tr>
-                                <td colspan="6" class="text-center text-muted">
-                                    Nenhum cliente cadastrado.
+                                <td colspan="6" class="text-center py-5">
+                                    <div class="text-muted mb-2">
+                                        Nenhum cliente cadastrado.
+                                    </div>
+                                    <a href="@{Clientes.form()}" class="btn btn-success btn-sm">
+                                        Cadastrar primeiro cliente
+                                    </a>
                                 </td>
                             </tr>
+
                         #{/else}
 
                     </tbody>
 
+                    <tfoot id="resultadoVazio" style="display:none;">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                Nenhum cliente encontrado para essa pesquisa.
+                            </td>
+                        </tr>
+                    </tfoot>
+
                 </table>
+
             </div>
 
         </div>
+
+        <div class="card-footer bg-white text-muted small">
+            Os clientes removidos são desativados e não aparecem nesta listagem.
+        </div>
+
     </div>
 
 </div>
+
+<script>
+$(document).ready(function() {
+
+    $("#pesquisa").on("input", function() {
+
+        var texto = $(this).val().toLowerCase().trim();
+        var encontrados = 0;
+
+        $("#tabelaClientes .linhaCliente").each(function() {
+
+            var conteudo = $(this).text().toLowerCase();
+            var corresponde = conteudo.indexOf(texto) !== -1;
+
+            $(this).toggle(corresponde);
+
+            if (corresponde) {
+                encontrados++;
+            }
+        });
+
+        $("#resultadoVazio").toggle(encontrados === 0);
+        $("#contadorClientes").text(encontrados + " clientes");
+    });
+
+});
+</script>

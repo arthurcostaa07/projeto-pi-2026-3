@@ -1,3 +1,4 @@
+
 package models;
 
 import java.math.BigDecimal;
@@ -27,6 +28,8 @@ public class Medicamento extends Model {
     public Integer qtEstoque;
 
     public boolean ativo;
+
+    public boolean exigeReceita = false;
 
     @Required
     @ManyToOne

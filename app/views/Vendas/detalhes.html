@@ -1,108 +1,184 @@
- #{extends 'main.html' /}
-  #{set title:'Detalhes da venda' /}
 
-    <div
-	class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-	<div>
-    <h1 class="text-success mb-1">Venda ${venda.id}</h1>
-    <p class="text-muted mb-0">Consulte os dados e os produtos destavenda.</p>
-	</div>
+#{extends 'main.html' /}
+#{set title:'Detalhes da venda' /}
 
-	<a href="@{Vendas.listar()}" class="btn btn-outline-secondary"> Voltar para vendas </a>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="text-success mb-1">Venda ${venda.id}</h1>
+        <p class="text-muted mb-0">Consulte os dados e os produtos desta venda.</p>
     </div>
-
-    <div class="card shadow-sm mb-4">
-	<div class="card-body">
-    <div class="row g-3">
-	<div class="col-md-6">
-    <strong>Data:</strong>
-    <div>${venda.data}</div>
-	</div>
-
-	<div class="col-md-6">
-	<strong>Atendente:</strong>
-	<div>${venda.atendente?.login ?: 'Não informado'}</div>
-	</div>
-
-    <div class="col-md-6">
-	<strong>Status:</strong>
-	<div>
-	#{if venda.status == 'FINALIZADA'} 
-	<span class="badge bg-success">Finalizada</span>
-	#{/if} #{else} <span class="badge bg-warning text-dark">Emandamento</span> #{/else}
-	</div></div>
-
-	<div class="col-md-6">
-	<strong>Forma de pagamento:</strong>
-	<div>${venda.formaPagamento ?: 'Não informado'}</div>
-	</div>
-	</div>
-
-	<hr>
-
-	<h3 class="text-success">Total: R$ ${venda.total}</h3>
-	</div>
-    </div>
-
-    <div class="card shadow-sm mb-4">
-	<div class="card-body">
-    <h4 class="mb-3">Produtos da venda</h4>
-
-	#{if itens && itens.size() > 0}
-	<div class="table-responsive">
-	<table class="table table-striped align-middle">
-	<thead class="table-success">
-	<tr>
-	<th>Medicamento</th>
-	<th>Quantidade</th>
-	<th>Preço unitário</th>
-	<th>Subtotal</th>
-	</tr>
-	</thead>
-
-	<tbody>
-					#{list items:itens, as:'item'}
-					<tr>
-						<td>${item.medicamento.nome}</td>
-						<td>${item.quantidade}</td>
-						<td>R$ ${item.precoUnitario}</td>
-						<td>R$ ${item.subtotal}</td>
-					</tr>
-					#{/list}
-				</tbody>
-			</table>
-		</div>
-		#{/if} #{else}
-		<p class="text-muted">Nenhum produto registrado nesta venda.</p>
-		#{/else}
-	</div>
+    <a href="@{Vendas.listar()}" class="btn btn-outline-secondary">Voltar para vendas</a>
 </div>
 
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <strong>Data:</strong>
+                <div>${venda.data}</div>
+            </div>
+
+            <div class="col-md-6">
+                <strong>Atendente:</strong>
+                <div>${venda.atendente?.login ?: 'Não informado'}</div>
+            </div>
+
+            <div class="col-md-6">
+                <strong>Status:</strong>
+                <div>
+                    #{if venda.status == 'FINALIZADA'}
+                        <span class="badge bg-success">Finalizada</span>
+                    #{/if}
+                    #{else}
+                        <span class="badge bg-warning text-dark">Em andamento</span>
+                    #{/else}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <strong>Forma de pagamento:</strong>
+                <div>${venda.formaPagamento ?: 'Não informado'}</div>
+            </div>
+        </div>
+
+        <hr>
+        <h3 class="text-success">Total: R$ ${venda.total}</h3>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h4 class="mb-3">Produtos da venda</h4>
+
+        #{if itens && itens.size() > 0}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead class="table-success">
+                        <tr>
+                            <th>Medicamento</th>
+                            <th>Quantidade</th>
+                            <th>Preço unitário</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        #{list items:itens, as:'item'}
+                            <tr>
+                                <td>
+                                    ${item.medicamento.nome}
+                                    #{if item.medicamento.exigeReceita}
+                                        <span class="badge bg-danger ms-2">Exige receita</span>
+                                    #{/if}
+                                </td>
+                                <td>${item.quantidade}</td>
+                                <td>R$ ${item.precoUnitario}</td>
+                                <td>R$ ${item.subtotal}</td>
+                            </tr>
+                        #{/list}
+                    </tbody>
+                </table>
+            </div>
+        #{/if}
+        #{else}
+            <p class="text-muted">Nenhum produto registrado nesta venda.</p>
+        #{/else}
+    </div>
+</div>
+
+<!-- Receita: exibida somente se algum medicamento exigir -->
+#{if itens && itens.size() > 0}
+    #{set possuiMedicamentoComReceita = false /}
+
+    #{list items:itens, as:'item'}
+        #{if item.medicamento.exigeReceita}
+            #{set possuiMedicamentoComReceita = true /}
+        #{/if}
+    #{/list}
+
+    #{if possuiMedicamentoComReceita}
+        <div class="card shadow-sm mb-4 border-danger">
+            <div class="card-body">
+                <h4 class="text-danger mb-3">
+                    <i class="bi bi-file-earmark-medical"></i>
+                    Receita médica
+                </h4>
+
+                <p class="text-muted">
+                    Esta venda contém medicamento(s) que exigem receita.
+                </p>
+
+                #{if venda.receita}
+                    <div class="alert alert-success">
+                        <strong>Receita anexada.</strong>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="${venda.receita}" target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-outline-primary">
+                            <i class="bi bi-eye"></i> Visualizar receita
+                        </a>
+
+                        <a href="${venda.receita}" download
+                           class="btn btn-primary">
+                            <i class="bi bi-download"></i> Baixar arquivo
+                        </a>
+                    </div>
+
+                    #{if venda.receita.toLowerCase().endsWith('.pdf')}
+                        <div class="mt-3">
+                            <iframe src="${venda.receita}"
+                                    width="100%"
+                                    height="600"
+                                    style="border:1px solid #dee2e6;border-radius:8px;">
+                            </iframe>
+                        </div>
+                    #{/if}
+                    #{else}
+                        <div class="mt-3">
+                            <img src="${venda.receita}"
+                                 alt="Receita médica anexada"
+                                 class="img-fluid rounded border"
+                                 style="max-height:600px;">
+                        </div>
+                    #{/else}
+                #{/if}
+                #{else}
+                    <div class="alert alert-warning mb-0">
+                        Nenhuma receita foi anexada a esta venda.
+                    </div>
+                #{/else}
+            </div>
+        </div>
+    #{/if}
+#{/if}
+
 <div class="card shadow-sm">
-	<div class="card-body">
-		<h5 class="mb-3">Ações da venda</h5>
+    <div class="card-body">
+        <h5 class="mb-3">Ações da venda</h5>
 
-		<div class="d-flex flex-wrap gap-2">
+        <div class="d-flex flex-wrap gap-2">
+            #{if venda.status == 'EM_ANDAMENTO'}
+                <a href="@{Vendas.form(venda.id)}" class="btn btn-primary">
+                    Editar venda
+                </a>
+            #{/if}
 
-			#{if venda.status == 'EM_ANDAMENTO'} <a
-				href="@{Vendas.form(venda.id)}" class="btn btn-primary"> Editar
-				venda </a> #{/if} #{if podeExcluir}
-			<form action="@{Vendas.excluir()}" method="POST"
-				onsubmit="return confirm('Tem certeza que deseja excluir esta venda? Esta ação não pode ser desfeita.');">
+            #{if podeExcluir}
+                <form action="@{Vendas.excluir()}" method="POST"
+                      onsubmit="return confirm('Tem certeza que deseja excluir esta venda? Esta ação não pode ser desfeita.');">
+                    <input type="hidden" name="vendaId" value="${venda.id}">
+                    <button type="submit" class="btn btn-danger">Excluir venda</button>
+                </form>
+            #{/if}
+        </div>
 
-				<input type="hidden" name="vendaId" value="${venda.id}">
-
-				<button type="submit" class="btn btn-danger">Excluir venda
-				</button>
-			</form>
-			#{/if}
-
-		</div>
-
-		#{if venda.status == 'FINALIZADA'}
-		<p class="text-muted small mt-3 mb-0">A venda finalizada não pode
-			ser editada diretamente. Sua exclusão é restrita ao administrador e
-			restaura as quantidades dos medicamentos no estoque.</p>
-		#{/if}
-	</div>
+        #{if venda.status == 'FINALIZADA'}
+            <p class="text-muted small mt-3 mb-0">
+                A venda finalizada não pode ser editada diretamente.
+                Sua exclusão é restrita ao administrador e restaura
+                as quantidades dos medicamentos no estoque.
+            </p>
+        #{/if}
+    </div>
 </div>

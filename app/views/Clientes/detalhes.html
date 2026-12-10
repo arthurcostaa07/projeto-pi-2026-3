@@ -1,0 +1,226 @@
+
+#{extends 'main.html' /}
+#{set title:'Detalhes do Cliente' /}
+
+<div class="container mt-4 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Ficha do Cliente</h2>
+            <p class="text-muted mb-0">Informações cadastrais e histórico de compras</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="@{Clientes.listar()}" class="btn btn-outline-secondary">
+                Voltar
+            </a>
+
+            <a href="@{Clientes.editar(cliente.id)}" class="btn btn-primary">
+                Editar Cliente
+            </a>
+        </div>
+    </div>
+
+    #{if flash.success}
+        <div class="alert alert-success">${flash.success}</div>
+    #{/if}
+
+    #{if flash.error}
+        <div class="alert alert-danger">${flash.error}</div>
+    #{/if}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h4 class="fw-bold mb-1">${cliente.nome}</h4>
+                    <span class="badge bg-success">Cliente ativo</span>
+                </div>
+
+                <div class="text-end">
+                    <small class="text-muted">Código do cliente</small>
+                    <h5>#${cliente.id}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted">Compras concluídas</small>
+                    <h3 class="fw-bold">${quantidadeVendas}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted">Total gasto</small>
+                    <h3 class="fw-bold text-success">
+                        R$ ${totalGasto}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <small class="text-muted">Vendas registradas</small>
+                    <h3 class="fw-bold">${todasVendas.size()}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">
+            Dados pessoais
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <small class="text-muted">CPF</small>
+                    <p class="mb-0">${cliente.cpf ?: 'Não informado'}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Telefone</small>
+                    <p class="mb-0">${cliente.telefone ?: 'Não informado'}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">E-mail</small>
+                    <p class="mb-0">${cliente.email ?: 'Não informado'}</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">
+            Endereço
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-8">
+                    <small class="text-muted">Logradouro</small>
+                    <p class="mb-0">${cliente.logradouro ?: 'Não informado'}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Número</small>
+                    <p class="mb-0">${cliente.numero ?: 'Não informado'}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Complemento</small>
+                    <p class="mb-0">${cliente.complemento ?: 'Não informado'}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Bairro</small>
+                    <p class="mb-0">${cliente.bairro ?: 'Não informado'}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">Cidade</small>
+                    <p class="mb-0">${cliente.cidade ?: 'Não informado'}</p>
+                </div>
+
+                <div class="col-md-3">
+                    <small class="text-muted">Estado</small>
+                    <p class="mb-0">${cliente.estado ?: 'Não informado'}</p>
+                </div>
+
+                <div class="col-md-3">
+                    <small class="text-muted">CEP</small>
+                    <p class="mb-0">${cliente.cep ?: 'Não informado'}</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header fw-bold">
+            Histórico de vendas
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Data</th>
+                            <th>Pagamento</th>
+                            <th>Status</th>
+                            <th class="text-end">Valor</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        #{list items:todasVendas, as:'venda'}
+
+                            <tr>
+                                <td>#${venda.id}</td>
+
+                                <td>
+                                    ${venda.data?.format('dd/MM/yyyy HH:mm')}
+                                </td>
+
+                                <td>
+                                    ${venda.formaPagamento ?: 'Não informado'}
+                                </td>
+
+                                <td>
+                                    #{if venda.status == 'FINALIZADA'}
+                                        <span class="badge bg-success">
+                                            Finalizada
+                                        </span>
+                                    #{/if}
+                                    #{else}
+                                        <span class="badge bg-secondary">
+                                            ${venda.status}
+                                        </span>
+                                    #{/else}
+                                </td>
+
+                                <td class="text-end fw-semibold">
+                                    R$ ${venda.total}
+                                </td>
+                            </tr>
+
+                        #{/list}
+
+                        #{else}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    Este cliente ainda não possui vendas registradas.
+                                </td>
+                            </tr>
+                        #{/else}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>

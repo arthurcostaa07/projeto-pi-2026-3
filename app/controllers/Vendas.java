@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.ArrayList;
 import java.io.File;
+import java.util.UUID;
 
 import models.Cliente;
 import models.ItemVenda;
@@ -53,8 +54,7 @@ public class Vendas extends Controller {
 
             if (cpfLimpo.length() == 11) {
                 for (Venda venda : vendas) {
-                    if (venda.cliente != null
-                            && venda.cliente.cpf != null) {
+                    if (venda.cliente != null && venda.cliente.cpf != null) {
 
                         String cpfCliente =
                             venda.cliente.cpf.replaceAll("[^0-9]", "");
@@ -147,6 +147,7 @@ public class Vendas extends Controller {
 
         for (Cliente cliente : clientes) {
             if (cliente.cpf != null) {
+
                 String cpfCliente =
                     cliente.cpf.replaceAll("[^0-9]", "");
 
@@ -332,9 +333,35 @@ public class Vendas extends Controller {
 
         for (ItemVenda item : itens) {
 
-            Medicamento medicamento = Medicamento.findById(
-                item.medicamento.id
-            );
+            if (item.medicamento == null) {
+                flash.error("Existe um item inválido no carrinho.");
+                form(venda.id);
+                return;
+            }
+
+            Medicamento medicamento =
+                Medicamento.findById(item.medicamento.id);
+
+            if (medicamento == null) {
+                flash.error("Um medicamento do carrinho não foi encontrado.");
+                form(venda.id);
+                return;
+            }
+
+            if (medicamento.exigeReceita && !receitaRegistrada(venda)) {
+                flash.error(
+                    "Venda bloqueada: " + medicamento.nome
+                    + " exige receita médica. Anexe a receita antes de finalizar."
+                );
+                form(venda.id);
+                return;
+            }
+        }
+
+        for (ItemVenda item : itens) {
+
+            Medicamento medicamento =
+                Medicamento.findById(item.medicamento.id);
 
             int quantidadeTotal = 0;
 
@@ -348,6 +375,7 @@ public class Vendas extends Controller {
             if (medicamento == null || !medicamento.ativo
                     || medicamento.qtEstoque == null
                     || medicamento.qtEstoque < quantidadeTotal) {
+
                 flash.error(
                     "Estoque insuficiente para finalizar a venda. "
                     + "Confira o carrinho."
@@ -368,9 +396,9 @@ public class Vendas extends Controller {
         }
 
         for (ItemVenda item : itens) {
-            Medicamento medicamento = Medicamento.findById(
-                item.medicamento.id
-            );
+
+            Medicamento medicamento =
+                Medicamento.findById(item.medicamento.id);
 
             medicamento.qtEstoque -= item.quantidade;
             medicamento.save();
@@ -439,9 +467,9 @@ public class Vendas extends Controller {
         if (finalizada) {
             for (ItemVenda item : itens) {
                 if (item.medicamento != null) {
-                    Medicamento medicamento = Medicamento.findById(
-                        item.medicamento.id
-                    );
+
+                    Medicamento medicamento =
+                        Medicamento.findById(item.medicamento.id);
 
                     if (medicamento != null) {
                         if (medicamento.qtEstoque == null) {
@@ -468,6 +496,107 @@ public class Vendas extends Controller {
         }
 
         listar();
+    }
+
+    @Transactional
+    public static void anexarReceita(Long vendaId, File receita) {
+
+        Venda venda = Venda.findById(vendaId);
+
+        if (venda == null) {
+            flash.error("Venda não encontrada.");
+            listar();
+            return;
+        }
+
+        if (!podeAlterar(venda)
+                || !"EM_ANDAMENTO".equals(venda.status)) {
+            forbidden("Você não tem permissão para anexar receita.");
+            return;
+        }
+
+        if (receita == null || !receita.isFile() || receita.length() == 0) {
+            flash.error("Selecione um arquivo de receita válido.");
+            form(vendaId);
+            return;
+        }
+
+        if (receita.length() > 10 * 1024 * 1024) {
+            flash.error("O arquivo deve ter no máximo 10 MB.");
+            form(vendaId);
+            return;
+        }
+
+        String nomeOriginal = receita.getName();
+        String extensao = "";
+
+        int ponto = nomeOriginal.lastIndexOf(".");
+
+        if (ponto >= 0) {
+            extensao = nomeOriginal.substring(ponto).toLowerCase();
+        }
+
+        if (!".pdf".equals(extensao)
+                && !".jpg".equals(extensao)
+                && !".jpeg".equals(extensao)
+                && !".png".equals(extensao)) {
+
+            flash.error("Formato inválido. Anexe PDF, JPG ou PNG.");
+            form(vendaId);
+            return;
+        }
+
+        String nomeArquivo = UUID.randomUUID().toString() + extensao;
+
+        File destino = new File(
+            Play.applicationPath,
+            "public/uploads/" + nomeArquivo
+        );
+
+        try {
+            destino.getParentFile().mkdirs();
+            Files.copy(receita, destino);
+
+            venda.receita = "/public/uploads/" + nomeArquivo;
+            venda.save();
+
+            flash.success("Receita anexada com sucesso.");
+
+        } catch (Exception e) {
+            flash.error("Não foi possível salvar a receita.");
+            form(vendaId);
+            return;
+        }
+
+        form(vendaId);
+    }
+
+    private static boolean receitaRegistrada(Venda venda) {
+
+        if (venda == null || venda.receita == null
+                || venda.receita.trim().isEmpty()) {
+            return false;
+        }
+
+        String prefixo = "/public/uploads/";
+
+        if (!venda.receita.startsWith(prefixo)) {
+            return false;
+        }
+
+        String nomeArquivo = venda.receita.substring(prefixo.length());
+
+        if (nomeArquivo.contains("/") || nomeArquivo.contains("\\")
+                || nomeArquivo.isEmpty()) {
+            return false;
+        }
+
+        File arquivo = new File(
+            Play.applicationPath,
+            "public/uploads/" + nomeArquivo
+        );
+
+        return arquivo.isFile() && arquivo.length() > 0;
     }
 
     private static void recalcularTotal(Venda venda) {
@@ -508,44 +637,5 @@ public class Vendas extends Controller {
 
         return "ADMIN".equals(session.get("perfilUsuario"))
             || podeAlterar(venda);
-    }
-
-    @Transactional
-    public static void anexarReceita(Long vendaId, File receita) {
-
-        Venda venda = Venda.findById(vendaId);
-
-        if (venda == null) {
-            flash.error("Venda não encontrada.");
-            listar();
-            return;
-        }
-
-        if (!podeAlterar(venda)
-                || !"EM_ANDAMENTO".equals(venda.status)) {
-            forbidden("Você não tem permissão para anexar receita.");
-            return;
-        }
-
-        if (receita != null) {
-
-            String nomeArquivo =
-                System.currentTimeMillis() + "_" + receita.getName();
-
-            File destino = new File(
-                Play.applicationPath,
-                "public/uploads/" + nomeArquivo
-            );
-
-            destino.getParentFile().mkdirs();
-            Files.copy(receita, destino);
-
-            venda.receita = "/public/uploads/" + nomeArquivo;
-            venda.save();
-
-            flash.success("Receita anexada com sucesso.");
-        }
-
-        form(vendaId);
     }
 }

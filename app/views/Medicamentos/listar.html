@@ -1,4 +1,6 @@
+
 #{extends 'main.html' /}
+
 #{set title:'Medicamentos' /}
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -10,10 +12,13 @@
 </div>
 
 #{form @Medicamentos.pesquisar(), class:'d-flex mb-4'}
-    <input type="text"
-           name="nome"
-           class="form-control me-2"
-           placeholder="Pesquisar medicamento">
+    <input
+        type="text"
+        name="nome"
+        class="form-control me-2"
+        placeholder="Pesquisar medicamento"
+    >
+
     <button type="submit" class="btn btn-primary">
         Pesquisar
     </button>
@@ -24,6 +29,7 @@
     <div class="card-header bg-success text-white">
         Últimos medicamentos cadastrados por você
     </div>
+
     <div class="card-body">
         <ol class="mb-0">
             #{list items:historicoMedicamentos, as:'nomeHistorico'}
@@ -35,30 +41,68 @@
 #{/if}
 
 #{list items:medicamentos, as:'medicamento'}
+
 <div class="card mb-3 shadow-sm">
     <div class="card-body">
 
-        <h4 class="card-title text-success">${medicamento.nome}</h4>
+        <div class="d-flex justify-content-between align-items-start flex-wrap">
+            <h4 class="card-title text-success">
+                ${medicamento.nome}
+            </h4>
 
-        <p><strong>Descrição:</strong> ${medicamento.descricao}</p>
-        <p><strong>Preço:</strong> R$ ${medicamento.preco}</p>
-        <p><strong>Estoque:</strong> ${medicamento.qtEstoque}</p>
-        <p><strong>Categoria:</strong> ${medicamento.categoria?.nome}</p>
+            #{if medicamento.exigeReceita}
+                <span class="badge bg-warning text-dark">
+                    <i class="bi bi-prescription2"></i>
+                    Exige receita
+                </span>
+            #{/if}
+            #{else}
+                <span class="badge bg-success">
+                    Sem exigência de receita cadastrada
+                </span>
+            #{/else}
+        </div>
 
-        <a href="@{Medicamentos.editar(medicamento.id)}" class="btn btn-warning btn-sm">
+        <p>
+            <strong>Descrição:</strong>
+            ${medicamento.descricao}
+        </p>
+
+        <p>
+            <strong>Preço:</strong>
+            R$ ${medicamento.preco}
+        </p>
+
+        <p>
+            <strong>Estoque:</strong>
+            ${medicamento.qtEstoque}
+        </p>
+
+        <p>
+            <strong>Categoria:</strong>
+            ${medicamento.categoria?.nome}
+        </p>
+
+        <a
+            href="@{Medicamentos.editar(medicamento.id)}"
+            class="btn btn-warning btn-sm"
+        >
             Editar
         </a>
 
         #{if session['perfilUsuario'] == 'ADMIN'}
-            <a href="@{Medicamentos.remover(medicamento.id)}"
-               class="btn btn-danger btn-sm"
-               onclick="return confirm('Deseja remover este medicamento?');">
+            <a
+                href="@{Medicamentos.remover(medicamento.id)}"
+                class="btn btn-danger btn-sm"
+                onclick="return confirm('Deseja remover este medicamento?');"
+            >
                 Remover
             </a>
         #{/if}
 
     </div>
 </div>
+
 #{/list}
 
 #{else}

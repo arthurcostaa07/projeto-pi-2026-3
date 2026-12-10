@@ -1,86 +1,58 @@
-
 #{extends 'main.html' /}
 #{set title:'Vendas' /}
 
-<<<<<<< HEAD
 <div class="container-fluid">
 
-    <!-- Cabeçalho -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1 class="mb-1 text-success">Vendas</h1>
-            <p class="text-muted mb-0">
-                Consulte e registre as vendas da farmácia.
-            </p>
-        </div>
+    <div class="mb-4">
+        <h1 class="text-success mb-1">Vendas</h1>
+        <p class="text-muted">Consulte e registre as vendas da farmácia.</p>
     </div>
 
-    <!-- Identificação do cliente para nova venda -->
     <div class="card shadow-sm mb-4">
         <div class="card-body">
 
-            <h5 class="text-success mb-3">
-                <i class="bi bi-person-check"></i>
-                Identificar cliente
-            </h5>
-
-            <p class="text-muted">
-                Informe o CPF do cliente para iniciar uma nova venda.
-            </p>
+            <h5 class="text-success">Identificar cliente</h5>
+            <p class="text-muted">Informe o CPF do cliente para iniciar uma venda.</p>
 
             <form action="@{Vendas.iniciarVenda()}" method="POST">
 
                 <div class="row align-items-end">
 
                     <div class="col-md-6 mb-3">
-                        <label for="cpfNovo" class="form-label">
-                            CPF do cliente
-                        </label>
-
-                        <input
-                            type="text"
-                            id="cpfNovo"
-                            name="cpf"
-                            class="form-control"
-                            placeholder="000.000.000-00"
-                            maxlength="14"
-                            inputmode="numeric"
-                            autocomplete="off"
-                            required>
+                        <label class="form-label">CPF do cliente</label>
+                        <input type="text"
+                               name="cpf"
+                               id="cpfNovo"
+                               class="form-control"
+                               placeholder="000.000.000-00"
+                               maxlength="14"
+                               required>
                     </div>
 
                     <div class="col-md-3 mb-3">
-                        <button type="submit"
-                                class="btn btn-success w-100">
+                        <button type="submit" class="btn btn-success w-100">
                             Iniciar venda
                         </button>
                     </div>
 
                     <div class="col-md-3 mb-3">
-                        <a href="@{Clientes.form()}"
-                           class="btn btn-outline-success w-100">
+                        <a href="@{Clientes.form()}" class="btn btn-outline-success w-100">
                             Cadastrar cliente
                         </a>
                     </div>
 
                 </div>
+
             </form>
 
         </div>
     </div>
 
-    <!-- Cabeçalho do histórico -->
     <div class="d-flex justify-content-between align-items-center mb-3">
-
-        <h5 class="mb-0">Histórico de vendas</h5>
-
-        <span class="text-muted small">
-            Vendas registradas no sistema
-        </span>
-
+        <h5>Histórico de vendas</h5>
+        <span class="text-muted small">Vendas registradas no sistema</span>
     </div>
 
-    <!-- Pesquisa por CPF -->
     <div class="card shadow-sm mb-3">
         <div class="card-body">
 
@@ -89,34 +61,24 @@
                 <div class="row align-items-end">
 
                     <div class="col-md-6 mb-2">
-                        <label for="cpfBusca" class="form-label">
-                            Pesquisar vendas pelo CPF do cliente
-                        </label>
-
-                        <input
-                            type="text"
-                            id="cpfBusca"
-                            name="cpf"
-                            class="form-control"
-                            placeholder="Digite o CPF do cliente"
-                            maxlength="14"
-                            inputmode="numeric"
-                            autocomplete="off"
-                            value="${cpfBusca ?: ''}">
+                        <label class="form-label">Pesquisar pelo CPF</label>
+                        <input type="text"
+                               name="cpf"
+                               id="cpfBusca"
+                               class="form-control"
+                               placeholder="Digite o CPF do cliente"
+                               maxlength="14"
+                               value="${cpfBusca ?: ''}">
                     </div>
 
                     <div class="col-md-3 mb-2">
-                        <button type="submit"
-                                class="btn btn-success w-100">
-                            <i class="bi bi-search"></i>
+                        <button type="submit" class="btn btn-success w-100">
                             Buscar vendas
                         </button>
                     </div>
 
                     <div class="col-md-3 mb-2">
-                        <a href="@{Vendas.listar()}"
-                           class="btn btn-outline-secondary w-100">
-                            <i class="bi bi-x-circle"></i>
+                        <a href="@{Vendas.listar()}" class="btn btn-outline-secondary w-100">
                             Limpar pesquisa
                         </a>
                     </div>
@@ -128,197 +90,21 @@
         </div>
     </div>
 
-    <!-- Tabela de vendas -->
     #{if vendas && vendas.size() > 0}
 
-        <div class="card shadow-sm">
-            <div class="card-body">
-
-                <div class="table-responsive">
-
-                    <table class="table table-striped table-hover align-middle">
-
-                        <thead class="table-success">
-                            <tr>
-                                <th>Número</th>
-                                <th>Data</th>
-                                <th>CPF</th>
-                                <th>Cliente</th>
-                                <th>Atendente</th>
-                                <th>Total</th>
-                                <th>Pagamento</th>
-                                <th>Status</th>
-                                <th>Ações</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            #{list items:vendas, as:'venda'}
-
-                                <tr>
-
-                                    <td>${venda.id}</td>
-
-                                    <td>${venda.data}</td>
-
-                                    <td>
-                                        ${venda.cliente?.cpf ?: '—'}
-                                    </td>
-
-                                    <td>
-                                        ${venda.cliente?.nome ?: 'Não informado'}
-                                    </td>
-
-                                    <td>
-                                        ${venda.atendente?.login ?: 'Não informado'}
-                                    </td>
-
-                                    <td>
-                                        R$ ${venda.total ?: 0}
-                                    </td>
-
-                                    <td>
-                                        ${venda.formaPagamento ?: '—'}
-                                    </td>
-
-                                    <td>
-
-                                        #{if venda.status == 'FINALIZADA'}
-
-                                            <span class="badge bg-success">
-                                                Finalizada
-                                            </span>
-
-                                        #{/if}
-                                        #{else}
-
-                                            <span class="badge bg-warning text-dark">
-                                                Em andamento
-                                            </span>
-
-                                        #{/else}
-
-                                    </td>
-
-                                    <td>
-                                        <a href="@{Vendas.detalhes(venda.id)}"
-                                           class="btn btn-sm btn-outline-success">
-                                            Detalhes
-                                        </a>
-                                    </td>
-
-                                </tr>
-
-                            #{/list}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
-        </div>
-
-    #{/if}
-    #{else}
-
-        <div class="alert alert-info">
-
-            #{if cpfBusca}
-                Nenhuma venda encontrada para esse CPF.
-                Verifique o número informado.
-            #{/if}
-            #{else}
-                Nenhuma venda registrada no sistema.
-            #{/else}
-
-        </div>
-
-    #{/else}
-
-</div>
-
-<!-- Máscara automática de CPF -->
-<script>
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    function aplicarMascaraCPF(id) {
-
-        var campo = document.getElementById(id);
-
-        if (!campo) {
-            return;
-        }
-
-        campo.addEventListener("input", function () {
-
-            var valor = campo.value
-                .replace(/\D/g, "")
-                .substring(0, 11);
-
-            if (valor.length > 9) {
-
-                valor = valor.replace(
-                    /^(\d{3})(\d{3})(\d{3})(\d{0,2})$/,
-                    "$1.$2.$3-$4"
-                );
-
-            } else if (valor.length > 6) {
-
-                valor = valor.replace(
-                    /^(\d{3})(\d{3})(\d{0,3})$/,
-                    "$1.$2.$3"
-                );
-
-            } else if (valor.length > 3) {
-
-                valor = valor.replace(
-                    /^(\d{3})(\d{0,3})$/,
-                    "$1.$2"
-                );
-
-            }
-
-            campo.value = valor;
-
-        });
-
-    }
-
-    aplicarMascaraCPF("cpfNovo");
-    aplicarMascaraCPF("cpfBusca");
-
-});
-
-</script>
-=======
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h1 class="mb-1 text-success">Vendas</h1>
-        <p class="text-muted mb-0">
-            Consulte as vendas registradas no sistema.
-        </p>
-    </div>
-
-    <form action="@{Vendas.iniciarVenda()}" method="POST">
-        <button type="submit" class="btn btn-success">
-            + Cadastrar venda
-        </button>
-    </form>
-</div>
-
-#{if vendas && vendas.size() > 0}
     <div class="card shadow-sm">
         <div class="card-body">
+
             <div class="table-responsive">
+
                 <table class="table table-striped table-hover align-middle">
+
                     <thead class="table-success">
                         <tr>
                             <th>Número</th>
                             <th>Data</th>
+                            <th>CPF</th>
+                            <th>Cliente</th>
                             <th>Atendente</th>
                             <th>Total</th>
                             <th>Pagamento</th>
@@ -328,43 +114,83 @@ document.addEventListener("DOMContentLoaded", function () {
                     </thead>
 
                     <tbody>
+
                         #{list items:vendas, as:'venda'}
-                            <tr>
-                                <td>${venda.id}</td>
-                                <td>${venda.data}</td>
-                                <td>${venda.atendente?.login ?: 'Não informado'}</td>
-                                <td>R$ ${venda.total ?: 0}</td>
-                                <td>${venda.formaPagamento ?: '—'}</td>
-                                <td>
-                                    #{if venda.status == 'FINALIZADA'}
-                                        <span class="badge bg-success">
-                                            Finalizada
-                                        </span>
-                                    #{/if}
-                                    #{else}
-                                        <span class="badge bg-warning text-dark">
-                                            Em andamento
-                                        </span>
-                                    #{/else}
-                                </td>
-                                <td>
-                                    <a href="@{Vendas.detalhes(venda.id)}"
-                                       class="btn btn-sm btn-outline-success">
-                                        Detalhes
-                                    </a>
-                                </td>
-                            </tr>
+
+                        <tr>
+                            <td>${venda.id}</td>
+                            <td>${venda.data}</td>
+                            <td>${venda.cliente?.cpf ?: '—'}</td>
+                            <td>${venda.cliente?.nome ?: 'Não informado'}</td>
+                            <td>${venda.atendente?.login ?: 'Não informado'}</td>
+                            <td>R$ ${venda.total ?: 0}</td>
+                            <td>${venda.formaPagamento ?: '—'}</td>
+
+                            <td>
+                                #{if venda.status == 'FINALIZADA'}
+                                <span class="badge bg-success">Finalizada</span>
+                                #{/if}
+                                #{else}
+                                <span class="badge bg-warning text-dark">Em andamento</span>
+                                #{/else}
+                            </td>
+
+                            <td>
+                                <a href="@{Vendas.detalhes(venda.id)}"
+                                   class="btn btn-sm btn-outline-success">
+                                    Detalhes
+                                </a>
+                            </td>
+                        </tr>
+
                         #{/list}
+
                     </tbody>
+
                 </table>
+
             </div>
+
         </div>
     </div>
-#{/if}
-#{else}
+
+    #{/if}
+    #{else}
+
     <div class="alert alert-info">
-        Nenhuma venda encontrada. Clique em
-        <strong>Cadastrar venda</strong> para registrar a primeira.
+        #{if cpfBusca}
+            Nenhuma venda encontrada para esse CPF.
+        #{/if}
+        #{else}
+            Nenhuma venda registrada no sistema.
+        #{/else}
     </div>
-#{/else}
->>>>>>> origin/main
+
+    #{/else}
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    function mascaraCPF(campo) {
+
+        campo.addEventListener("input", function() {
+
+            var cpf = campo.value.replace(/\D/g, "").substring(0, 11);
+
+            cpf = cpf.replace(/(\d{3})(\d)/, "$1.$2");
+            cpf = cpf.replace(/(\d{3})(\d)/, "$1.$2");
+            cpf = cpf.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+
+            campo.value = cpf;
+
+        });
+
+    }
+
+    mascaraCPF(document.getElementById("cpfNovo"));
+    mascaraCPF(document.getElementById("cpfBusca"));
+
+});
+</script>
